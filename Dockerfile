@@ -10,7 +10,7 @@ COPY requirements.txt ./
 RUN python -m pip install --no-cache-dir -r requirements.txt \
     && useradd --no-create-home --uid 10001 api
 
-COPY app.py knn_model.joblib scaler.joblib ./
+COPY app.py inventario.html knn_model.joblib scaler.joblib ./
 
 USER api
 EXPOSE 8000

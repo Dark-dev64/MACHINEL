@@ -20,6 +20,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # --------------------------------------------------------------------------------------
@@ -258,6 +259,11 @@ app = FastAPI(
                 "y genera alertas de reabastecimiento priorizadas según la rotación y el lead time.",
     version="1.0.0",
 )
+
+
+@app.get("/", include_in_schema=False)
+def interfaz():
+    return FileResponse(BASE / "inventario.html", media_type="text/html")
 
 
 @app.get("/salud", tags=["Estado"])
