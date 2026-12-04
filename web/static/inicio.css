@@ -34,6 +34,11 @@
 .workflow article h3 { font-size: 1.17rem; }
 .workflow article p { color: var(--muted); font-size: .91rem; }
 .workflow article a { justify-self: start; color: var(--mint); font-size: .89rem; }
-.step-symbol { color: var(--mint); font: 600 1.18rem var(--mono); }
+.step-symbol { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); color: var(--mint); }
+@media (prefers-reduced-motion: no-preference) {
+  .chart .bar { transform-origin: bottom; animation: chart-rise 380ms ease-out both; }
+  .chart .bar.projected { animation-delay: 100ms; }
+}
+@keyframes chart-rise { from { transform: scaleY(.06); } to { transform: scaleY(1); } }
 @media (max-width: 850px) { .hero { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 630px) { .workflow-grid { grid-template-columns: minmax(0, 1fr); } }

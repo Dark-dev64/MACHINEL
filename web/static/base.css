@@ -35,6 +35,14 @@ button, input, select { font: inherit; }
 .button, button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 9px 15px; border: 1px solid transparent; border-radius: 7px; color: var(--mint-ink); background: var(--mint); font-weight: 700; text-decoration: none; cursor: pointer; }
 .button:hover, button:not(:disabled):hover { filter: brightness(1.12); }
 .button:active, button:not(:disabled):active { filter: brightness(.93); }
+.icon { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.18em; }
+button[aria-busy="true"] .icon { display: none; }
+button[aria-busy="true"]::before { content: ""; width: .9em; height: .9em; flex: none; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .button, button { transition: filter 140ms ease; }
+  button[aria-busy="true"]::before { animation: spin .7s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(1turn); } }
 .secondary { border-color: var(--line); background: var(--raised); color: var(--ink); }
 button:disabled { opacity: .48; cursor: default; }
 .eyebrow { color: var(--mint); font: 600 .76rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }

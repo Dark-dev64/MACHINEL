@@ -31,7 +31,7 @@
       <form id="sku-form" class="panel" aria-labelledby="form-title">
         <div class="section-head">
           <h2 id="form-title">Datos del producto</h2>
-          <button class="secondary" id="example" type="button" disabled>Cargar ejemplo</button>
+          <button class="secondary" id="example" type="button" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#play"></use></svg> Cargar ejemplo</button>
         </div>
         <fieldset>
           <legend>Producto e inventario</legend>
@@ -66,9 +66,9 @@
           </div>
         </fieldset>
         <div class="actions">
-          <button id="predict" type="submit" disabled>Calcular demanda</button>
-          <button class="secondary" id="add" type="button" disabled>Añadir al lote</button>
-          <button class="secondary" id="clear-form" type="button">Limpiar formulario</button>
+          <button id="predict" type="submit" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#trend"></use></svg> Calcular demanda</button>
+          <button class="secondary" id="add" type="button" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#plus"></use></svg> Añadir al lote</button>
+          <button class="secondary" id="clear-form" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#undo"></use></svg> Limpiar formulario</button>
         </div>
         <p id="form-status" class="status muted" role="status"></p>
       </form>
@@ -82,7 +82,7 @@
           <div class="section-head"><h2 id="batch-title">Alertas por lote</h2><span id="count" class="muted">0 SKU</span></div>
           <p id="batch-empty" class="status muted">Añade productos desde el formulario para evaluarlos juntos.</p>
           <ul id="batch"></ul>
-          <button id="check" type="button" disabled>Evaluar alertas</button>
+          <button id="check" type="button" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#bell"></use></svg> Evaluar alertas</button>
           <p id="batch-status" class="status muted" role="status"></p>
           <div class="alert-tools" id="alert-tools" hidden>
             <label>Prioridad
@@ -94,7 +94,7 @@
                 <option value="baja">Baja</option>
               </select>
             </label>
-            <button class="secondary" id="export-alerts" type="button">Descargar CSV</button>
+            <button class="secondary" id="export-alerts" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#download"></use></svg> Descargar CSV</button>
           </div>
           <p id="filter-status" class="status muted" role="status"></p>
           <ul id="alerts" class="alert-list" aria-live="polite"></ul>

@@ -187,6 +187,7 @@ form.addEventListener('submit', async event => {
   if (!item || byId('predict').disabled) return;
   const version = formVersion;
   byId('predict').disabled = true;
+  byId('predict').setAttribute('aria-busy', 'true');
   byId('prediction').replaceChildren();
   status('prediction-status', 'Calculando el pronóstico…');
   try {
@@ -197,6 +198,7 @@ form.addEventListener('submit', async event => {
   } catch (error) {
     if (version === formVersion) status('prediction-status', error.message, true);
   } finally {
+    byId('predict').removeAttribute('aria-busy');
     byId('predict').disabled = false;
   }
 });
@@ -216,6 +218,7 @@ byId('add').onclick = () => {
 
 byId('check').onclick = async () => {
   checking = true;
+  byId('check').setAttribute('aria-busy', 'true');
   const version = batchVersion;
   renderBatch();
   showBatchAlerts([]);
@@ -231,6 +234,7 @@ byId('check').onclick = async () => {
     if (version === batchVersion) status('batch-status', error.message, true);
   } finally {
     checking = false;
+    byId('check').removeAttribute('aria-busy');
     byId('check').disabled = batch.size === 0;
   }
 };
@@ -245,6 +249,7 @@ async function initialize() {
     const loadExample = async () => {
       const version = formVersion;
       byId('example').disabled = true;
+      byId('example').setAttribute('aria-busy', 'true');
       try {
         const spec = await request('/openapi.json');
         if (version !== formVersion) return;
@@ -261,6 +266,7 @@ async function initialize() {
       } catch (error) {
         if (version === formVersion) status('form-status', error.message, true);
       } finally {
+        byId('example').removeAttribute('aria-busy');
         byId('example').disabled = false;
       }
     };

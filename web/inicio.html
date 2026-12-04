@@ -17,7 +17,7 @@
       <div class="nav-links">
         <a href="#flujo">Cómo funciona</a>
         <a href="/docs">API</a>
-        <a class="button primary" href="/inventario">Abrir inventario <span aria-hidden="true">↗</span></a>
+        <a class="button primary" href="/inventario">Abrir inventario <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#arrow"></use></svg></a>
       </div>
     </nav>
   </header>
@@ -28,8 +28,8 @@
         <h1 id="titulo">Repón a tiempo.<br><em>Con datos.</em></h1>
         <p class="hero-description">Estima la demanda de la próxima semana, calcula el punto de reorden y descubre qué productos necesitan atención primero.</p>
         <div class="hero-actions">
-          <a class="button primary" href="/inventario">Analizar un producto <span aria-hidden="true">→</span></a>
-          <a class="button secondary" href="/inventario?ejemplo=1">Probar con un ejemplo</a>
+          <a class="button primary" href="/inventario">Analizar un producto <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#arrow"></use></svg></a>
+          <a class="button secondary" href="/inventario?ejemplo=1"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#play"></use></svg> Probar con un ejemplo</a>
         </div>
       </div>
       <figure class="forecast" aria-labelledby="grafica-titulo">
@@ -56,22 +56,22 @@
       <h2 id="flujo-titulo">De la demanda a la reposición</h2>
       <div class="workflow-grid">
         <article>
-          <span class="step-symbol" aria-hidden="true">↗</span>
+          <span class="step-symbol" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#trend"></use></svg></span>
           <h3>Pronóstico por SKU</h3>
           <p>Usa las ventas recientes y los indicadores del producto para estimar su demanda semanal.</p>
-          <a href="/inventario">Calcular pronóstico <span aria-hidden="true">→</span></a>
+          <a href="/inventario">Calcular pronóstico <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#arrow"></use></svg></a>
         </article>
         <article>
-          <span class="step-symbol" aria-hidden="true">≡</span>
+          <span class="step-symbol" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#layers"></use></svg></span>
           <h3>Alertas por lote</h3>
           <p>Evalúa varios SKU, filtra las prioridades y descarga las alertas en CSV.</p>
-          <a href="/inventario#lote">Revisar alertas <span aria-hidden="true">→</span></a>
+          <a href="/inventario#lote">Revisar alertas <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#arrow"></use></svg></a>
         </article>
         <article>
-          <span class="step-symbol" aria-hidden="true">{ }</span>
+          <span class="step-symbol" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#code"></use></svg></span>
           <h3>Integración con la API</h3>
           <p>Consulta los esquemas y prueba las operaciones de predicción y alertas desde OpenAPI.</p>
-          <a href="/docs">Explorar la API <span aria-hidden="true">→</span></a>
+          <a href="/docs">Explorar la API <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#arrow"></use></svg></a>
         </article>
       </div>
     </section>
