@@ -61,3 +61,6 @@ button:disabled { opacity: .48; cursor: default; }
   .nav-links > a:not(.button) { gap: 5px; padding-inline: 6px; }
   .top { gap: 8px 18px; }
 }
+
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }

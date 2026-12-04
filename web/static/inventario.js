@@ -305,7 +305,7 @@ function renderCalendar(focusDay = false) {
     button.addEventListener('click', () => {
       weekDate.value = value;
       syncWeek();
-      calendar.close();
+      closeCalendar(true);
     });
     cells.push(button);
   }
@@ -322,24 +322,45 @@ function moveMonth(offset) {
   renderCalendar();
 }
 
-if (typeof calendar.showModal === 'function') {
+function closeCalendar(restoreFocus = false) {
+  if (!calendar.open) return;
+  calendar.close();
+  weekTrigger.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) weekTrigger.focus();
+}
+
+if (typeof calendar.show === 'function') {
   weekDate.hidden = true;
   weekTrigger.hidden = false;
   byId('week-label').htmlFor = weekTrigger.id;
   weekTrigger.addEventListener('click', () => {
+    if (calendar.open) {
+      closeCalendar(true);
+      return;
+    }
     activeDate = weekDate.value ? new Date(`${weekDate.value}T12:00:00`) : new Date();
     renderCalendar();
-    calendar.showModal();
+    calendar.show();
+    weekTrigger.setAttribute('aria-expanded', 'true');
     calendarDates.querySelector('[tabindex="0"]').focus();
   });
-  byId('calendar-close').addEventListener('click', () => calendar.close());
+  byId('calendar-close').addEventListener('click', () => closeCalendar(true));
   byId('calendar-prev').addEventListener('click', () => moveMonth(-1));
   byId('calendar-next').addEventListener('click', () => moveMonth(1));
   byId('calendar-today').addEventListener('click', () => {
     activeDate = new Date();
     renderCalendar(true);
   });
-  calendar.addEventListener('close', () => weekTrigger.focus());
+  calendar.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    closeCalendar(true);
+  });
+  const dismissOutside = event => {
+    if (!weekTrigger.parentElement.contains(event.target)) closeCalendar();
+  };
+  document.addEventListener('pointerdown', dismissOutside);
+  document.addEventListener('focusin', dismissOutside);
   weekDate.addEventListener('invalid', event => {
     event.preventDefault();
     weekTrigger.setAttribute('aria-invalid', 'true');
@@ -521,6 +542,7 @@ byId('export-alerts').addEventListener('click', () => {
 byId('clear-form').addEventListener('click', () => {
   formVersion += 1;
   form.reset();
+  closeCalendar();
   syncRotation();
   syncWeek();
   closeCategories();

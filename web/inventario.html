@@ -63,10 +63,26 @@
             <div class="picker-field">
               <label id="week-label" for="week-date">Inicio de semana</label>
               <input id="week-date" name="semana_inicio" type="date" required>
-              <button class="picker-trigger" id="week-trigger" type="button" aria-haspopup="dialog" aria-controls="week-calendar" aria-labelledby="week-label week-value" aria-describedby="week-error" hidden>
-                <span class="picker-value"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#calendar"></use></svg><span id="week-value">Elegir fecha</span></span>
-                <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#chevron"></use></svg>
-              </button>
+              <div class="week-control">
+                <button class="picker-trigger" id="week-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="week-calendar" aria-labelledby="week-label week-value" aria-describedby="week-error" hidden>
+                  <span class="picker-value"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#calendar"></use></svg><span id="week-value">Elegir fecha</span></span>
+                  <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#chevron"></use></svg>
+                </button>
+                <dialog id="week-calendar" class="calendar-dialog" aria-labelledby="calendar-title">
+                  <div class="calendar-top">
+                    <h2 id="calendar-title">Inicio de semana</h2>
+                    <button class="secondary calendar-icon" id="calendar-close" type="button" aria-label="Cerrar calendario"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#close"></use></svg></button>
+                  </div>
+                  <div class="calendar-month">
+                    <button class="secondary calendar-icon calendar-prev" id="calendar-prev" type="button" aria-label="Mes anterior"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#arrow"></use></svg></button>
+                    <p id="calendar-caption" aria-live="polite"></p>
+                    <button class="secondary calendar-icon" id="calendar-next" type="button" aria-label="Mes siguiente"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#arrow"></use></svg></button>
+                  </div>
+                  <div class="calendar-days" aria-hidden="true"><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span></div>
+                  <div class="calendar-days" id="calendar-dates" role="group" aria-labelledby="calendar-caption"></div>
+                  <div class="calendar-actions"><button class="secondary" id="calendar-today" type="button">Ir a hoy</button></div>
+                </dialog>
+              </div>
               <p class="field-error" id="week-error" aria-live="polite"></p>
             </div>
           </div>
@@ -107,20 +123,6 @@
         </div>
         <p id="form-status" class="status muted" role="status"></p>
       </form>
-      <dialog id="week-calendar" class="calendar-dialog" aria-labelledby="calendar-title">
-        <div class="calendar-top">
-          <h2 id="calendar-title">Inicio de semana</h2>
-          <button class="secondary calendar-icon" id="calendar-close" type="button" aria-label="Cerrar calendario"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#close"></use></svg></button>
-        </div>
-        <div class="calendar-month">
-          <button class="secondary calendar-icon calendar-prev" id="calendar-prev" type="button" aria-label="Mes anterior"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#arrow"></use></svg></button>
-          <p id="calendar-caption" aria-live="polite"></p>
-          <button class="secondary calendar-icon" id="calendar-next" type="button" aria-label="Mes siguiente"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#arrow"></use></svg></button>
-        </div>
-        <div class="calendar-days" aria-hidden="true"><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span></div>
-        <div class="calendar-days" id="calendar-dates" role="group" aria-labelledby="calendar-caption"></div>
-        <div class="calendar-actions"><button class="secondary" id="calendar-today" type="button">Ir a hoy</button></div>
-      </dialog>
       <aside>
         <section class="panel" aria-labelledby="prediction-title">
           <h2 id="prediction-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#trend"></use></svg> Pronóstico semanal</h2>

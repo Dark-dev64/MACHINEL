@@ -29,14 +29,16 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .category-control input[aria-invalid="true"], .picker-trigger[aria-invalid="true"] { border-color: #ffb5a9; }
 .category-popup, .workspace .picker-list { position: absolute; z-index: 2; top: calc(100% + 6px); inset-inline: 0; margin: 0; border: 1px solid #435c50; border-radius: 16px; background: var(--surface); box-shadow: 0 12px 24px #0006; }
 .workspace .category-popup ul, .workspace .picker-list { margin: 0; padding: 5px; max-height: 230px; overflow-y: auto; }
+.workspace .category-popup ul, .workspace .picker-list, .calendar-dialog { scrollbar-width: none; }
+.workspace .category-popup ul::-webkit-scrollbar, .workspace .picker-list::-webkit-scrollbar, .calendar-dialog::-webkit-scrollbar { display: none; }
 .workspace [role="option"] { display: flex; justify-content: flex-start; gap: 9px; min-height: 44px; border: 0; border-radius: 10px; padding: 9px 11px; cursor: pointer; }
 .workspace [role="option"] .icon { color: var(--mint); }
 .workspace [role="option"]:hover, .workspace [role="option"].option-active { background: var(--raised); }
 .workspace [role="option"][aria-selected="true"] { color: var(--mint); font-weight: 650; }
 .picker-trigger[aria-expanded="true"] > .icon { transform: rotate(180deg); }
 .workspace .category-popup li[aria-selected="true"] .icon:last-child { margin-left: auto; }
-.calendar-dialog { width: min(390px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: clamp(12px, 4vw, 22px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); }
-.calendar-dialog::backdrop { background: #03100cbb; }
+.week-control { position: relative; }
+.calendar-dialog { position: absolute; z-index: 4; inset: calc(100% + 6px) 0 auto auto; margin: 0; width: min(390px, calc(100vw - 56px)); max-height: min(440px, calc(100dvh - 24px)); overflow: auto; padding: clamp(12px, 4vw, 22px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 12px 24px #0006; }
 .calendar-top, .calendar-month { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .calendar-month { margin-block: 14px 8px; }
 .calendar-month p { text-align: center; font-weight: 700; text-transform: capitalize; }
