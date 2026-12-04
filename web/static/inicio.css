@@ -35,10 +35,27 @@
 .workflow article p { color: var(--muted); font-size: .91rem; }
 .workflow article a { justify-self: start; color: var(--mint); font-size: .89rem; }
 .step-symbol { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); color: var(--mint); }
+.quick-guide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px 48px; margin-bottom: 64px; padding: clamp(18px, 4vw, 40px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.quick-guide h2 { font-size: clamp(1.6rem, 3vw, 2.5rem); letter-spacing: -.04em; }
+.quick-guide p { color: var(--muted); margin-block: 10px 16px; }
+.guide-items details + details { border-top: 1px solid var(--line); }
+.guide-items summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding-block: 8px; font-weight: 650; cursor: pointer; list-style: none; }
+.guide-items summary::-webkit-details-marker { display: none; }
+.guide-items summary .icon { color: var(--mint); }
+.guide-chevron { margin-left: auto; }
+.guide-items details[open] .guide-chevron { transform: rotate(180deg); }
+.guide-items details p { margin: 0 22px 14px 28px; }
 @media (prefers-reduced-motion: no-preference) {
+  .hero-copy { animation: hero-reveal 340ms ease-out both; }
+  .forecast { animation: hero-reveal 440ms ease-out both; }
   .chart .bar { transform-origin: bottom; animation: chart-rise 380ms ease-out both; }
   .chart .bar.projected { animation-delay: 100ms; }
+  .workflow article { transition: transform 180ms ease, border-color 180ms ease; }
+  .workflow article:hover, .workflow article:focus-within { transform: translateY(-3px); border-color: var(--mint); }
+  .guide-chevron { transition: transform 180ms ease; }
+  .guide-items details[open] p { animation: hero-reveal 180ms ease-out both; }
 }
+@keyframes hero-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes chart-rise { from { transform: scaleY(.06); } to { transform: scaleY(1); } }
 @media (max-width: 850px) { .hero { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 630px) { .workflow-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 630px) { .workflow-grid, .quick-guide { grid-template-columns: minmax(0, 1fr); } }

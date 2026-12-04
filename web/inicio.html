@@ -15,9 +15,9 @@
     <nav class="wrap top" aria-label="Navegación principal">
       <a class="brand" href="/" aria-current="page"><img src="/static/logo.png" width="34" height="34" alt="">MachineL</a>
       <div class="nav-links">
-        <a href="#flujo">Cómo funciona</a>
-        <a href="/docs">API</a>
-        <a class="button primary" href="/inventario">Abrir inventario <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#arrow"></use></svg></a>
+        <a href="#guia"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#guide"></use></svg> Cómo funciona</a>
+        <a href="/docs"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#code"></use></svg> API</a>
+        <a class="button primary" href="/inventario"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#box"></use></svg> Abrir inventario <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#arrow"></use></svg></a>
       </div>
     </nav>
   </header>
@@ -75,7 +75,28 @@
         </article>
       </div>
     </section>
+    <section class="wrap quick-guide" id="guia" aria-labelledby="guia-titulo">
+      <div>
+        <h2 id="guia-titulo">Cómo funciona</h2>
+        <p>Del historial de ventas a una decisión de reposición.</p>
+        <a class="button secondary" href="/inventario?ejemplo=1"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#play"></use></svg> Probar con un ejemplo</a>
+      </div>
+      <div class="guide-items">
+        <details open>
+          <summary><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#box"></use></svg> ¿Qué datos necesito?<svg class="icon guide-chevron" aria-hidden="true" focusable="false"><use href="/static/icons.svg#chevron"></use></svg></summary>
+          <p>Ten a mano el SKU, el stock actual, el plazo de reposición y las ventas de las últimas cuatro semanas. El ejemplo muestra cómo completar los demás indicadores.</p>
+        </details>
+        <details>
+          <summary><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#trend"></use></svg> ¿Qué significa el punto de reorden?<svg class="icon guide-chevron" aria-hidden="true" focusable="false"><use href="/static/icons.svg#chevron"></use></svg></summary>
+          <p>Es el nivel de inventario a partir del cual conviene reponer. Combina la demanda prevista durante el plazo de entrega con un margen de seguridad.</p>
+        </details>
+        <details>
+          <summary><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#bell"></use></svg> ¿Cómo reviso varios productos?<svg class="icon guide-chevron" aria-hidden="true" focusable="false"><use href="/static/icons.svg#chevron"></use></svg></summary>
+          <p>Añade cada SKU al lote y evalúa las alertas. Puedes filtrar por prioridad y exportar las alertas visibles a CSV.</p>
+        </details>
+      </div>
+    </section>
   </main>
-  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="/">MachineL</a><a href="/docs">Documentación de la API</a></div></footer>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="/">MachineL</a><a href="/docs"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#code"></use></svg> Documentación de la API</a></div></footer>
 </body>
 </html>

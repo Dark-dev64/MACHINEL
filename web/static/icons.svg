@@ -26,4 +26,28 @@
   <symbol id="download" viewBox="0 0 24 24">
     <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
   </symbol>
+  <symbol id="guide" viewBox="0 0 24 24">
+    <path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2Zm0 0v14"/>
+  </symbol>
+  <symbol id="home" viewBox="0 0 24 24">
+    <path d="m3 10 9-7 9 7v10H3V10Zm6 10v-6h6v6"/>
+  </symbol>
+  <symbol id="box" viewBox="0 0 24 24">
+    <path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4m-9 4v10M8 5l9 4"/>
+  </symbol>
+  <symbol id="calendar" viewBox="0 0 24 24">
+    <path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2-2v4m10-4v4M3 10h18"/>
+  </symbol>
+  <symbol id="sliders" viewBox="0 0 24 24">
+    <path d="M4 6h7m4 0h5M4 12h3m4 0h9m-16 6h10m4 0h2M11 4v4m-4 2v4m7 2v4"/>
+  </symbol>
+  <symbol id="chevron" viewBox="0 0 24 24">
+    <path d="m6 9 6 6 6-6"/>
+  </symbol>
+  <symbol id="check" viewBox="0 0 24 24">
+    <path d="m5 12 4 4L19 6"/>
+  </symbol>
+  <symbol id="close" viewBox="0 0 24 24">
+    <path d="m6 6 12 12M18 6 6 18"/>
+  </symbol>
 </svg>

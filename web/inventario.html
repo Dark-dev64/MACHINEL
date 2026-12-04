@@ -14,10 +14,10 @@
     <nav class="wrap top" aria-label="Navegación principal">
       <a class="brand" href="/"><img src="/static/logo.png" width="34" height="34" alt="">MachineL</a>
       <div class="nav-links">
-        <a href="/">Inicio</a>
-        <a href="/inventario" aria-current="page">Inventario</a>
-        <a href="#lote">Alertas por lote</a>
-        <a href="/docs">API</a>
+        <a href="/"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#home"></use></svg> Inicio</a>
+        <a href="/inventario" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#box"></use></svg> Inventario</a>
+        <a href="#lote"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#bell"></use></svg> Alertas por lote</a>
+        <a href="/docs"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#code"></use></svg> API</a>
       </div>
     </nav>
   </header>
@@ -30,11 +30,11 @@
     <div class="workspace">
       <form id="sku-form" class="panel" aria-labelledby="form-title">
         <div class="section-head">
-          <h2 id="form-title">Datos del producto</h2>
+          <h2 id="form-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#box"></use></svg> Datos del producto</h2>
           <button class="secondary" id="example" type="button" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#play"></use></svg> Cargar ejemplo</button>
         </div>
         <fieldset>
-          <legend>Producto e inventario</legend>
+          <legend><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#box"></use></svg> Producto e inventario</legend>
           <div class="grid">
             <label>Código SKU<input name="sku" required placeholder="SKU-0001"></label>
             <label>Categoría<select name="categoria" required><option value="">Seleccionar</option></select></label>
@@ -47,7 +47,7 @@
           </div>
         </fieldset>
         <fieldset>
-          <legend>Ventas de las últimas cuatro semanas</legend>
+          <legend><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#calendar"></use></svg> Ventas de las últimas cuatro semanas</legend>
           <div class="grid weeks">
             <label>Hace 3 semanas<input name="venta_0" type="number" min="0" step="any" required></label>
             <label>Hace 2 semanas<input name="venta_1" type="number" min="0" step="any" required></label>
@@ -56,7 +56,7 @@
           </div>
         </fieldset>
         <fieldset>
-          <legend>Indicadores de demanda</legend>
+          <legend><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#sliders"></use></svg> Indicadores de demanda</legend>
           <div class="grid">
             <label>Promedio semanal<input name="promedio_semanal" type="number" min="0" step="any" required></label>
             <label>Variación de demanda (coeficiente)<input name="cv_demanda" type="number" min="0" step="any" required></label>
@@ -74,12 +74,12 @@
       </form>
       <aside>
         <section class="panel" aria-labelledby="prediction-title">
-          <h2 id="prediction-title">Pronóstico semanal</h2>
+          <h2 id="prediction-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#trend"></use></svg> Pronóstico semanal</h2>
           <p id="prediction-status" class="status muted" role="status">Introduce los datos de un producto o carga el ejemplo para empezar.</p>
           <div id="prediction" aria-live="polite"></div>
         </section>
         <section class="panel" id="lote" aria-labelledby="batch-title">
-          <div class="section-head"><h2 id="batch-title">Alertas por lote</h2><span id="count" class="muted">0 SKU</span></div>
+          <div class="section-head"><h2 id="batch-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#bell"></use></svg> Alertas por lote</h2><span id="count" class="muted">0 SKU</span></div>
           <p id="batch-empty" class="status muted">Añade productos desde el formulario para evaluarlos juntos.</p>
           <ul id="batch"></ul>
           <button id="check" type="button" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#bell"></use></svg> Evaluar alertas</button>
@@ -102,7 +102,7 @@
       </aside>
     </div>
   </main>
-  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="/">MachineL</a><a href="/docs">Documentación de la API</a></div></footer>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="/">MachineL</a><a href="/docs"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#code"></use></svg> Documentación de la API</a></div></footer>
   <script src="/static/inventario.js" defer></script>
 </body>
 </html>

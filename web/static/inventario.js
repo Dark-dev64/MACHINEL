@@ -16,6 +16,18 @@ function element(tag, text, className) {
   return node;
 }
 
+function icon(name) {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(namespace, 'svg');
+  const use = document.createElementNS(namespace, 'use');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  use.setAttribute('href', `/static/icons.svg#${name}`);
+  svg.append(use);
+  return svg;
+}
+
 function status(id, message, error = false) {
   const node = byId(id);
   node.textContent = message;
@@ -71,8 +83,9 @@ function showPrediction(item) {
     metrics.append(block);
   }
   const notice = element('div', '', item.alerta.hay_alerta ? 'notice warning' : 'notice');
-  notice.append(element('strong', item.alerta.hay_alerta ? `Prioridad ${item.alerta.prioridad}` : 'Stock suficiente'),
-    element('p', item.alerta.mensaje));
+  const noticeTitle = element('strong', item.alerta.hay_alerta ? `Prioridad ${item.alerta.prioridad}` : 'Stock suficiente');
+  noticeTitle.prepend(icon(item.alerta.hay_alerta ? 'bell' : 'check'));
+  notice.append(noticeTitle, element('p', item.alerta.mensaje));
   const title = element('h3', item.sku);
   title.tabIndex = -1;
   const comparison = element('div', '', 'stock-comparison');
@@ -101,6 +114,7 @@ function renderBatch() {
   const entries = Array.from(batch.values(), item => {
     const entry = element('li', '');
     const remove = element('button', 'Quitar', 'secondary');
+    remove.prepend(icon('close'));
     remove.type = 'button';
     remove.setAttribute('aria-label', `Quitar ${item.sku}`);
     remove.onclick = () => {

@@ -29,7 +29,10 @@ button, input, select { font: inherit; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 750; text-decoration: none; }
 .brand img { display: block; }
 .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
+.nav-links > a:not(.button), .site-footer a:not(.brand) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 7px 10px; border-radius: 7px; }
+.nav-links > a:not(.button) .icon, .site-footer a:not(.brand) .icon { color: var(--mint); }
 .nav-links > a:not(.button), .site-footer a:not(.brand) { color: var(--muted); text-decoration: none; }
+.nav-links > a:not(.button):hover, .nav-links > a[aria-current="page"] { background: var(--raised); color: var(--ink); }
 .nav-links > a:hover, .nav-links > a[aria-current="page"], .site-footer a:hover { text-decoration: underline; }
 .site-footer { border-top: 1px solid var(--line); }
 .button, button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 9px 15px; border: 1px solid transparent; border-radius: 7px; color: var(--mint-ink); background: var(--mint); font-weight: 700; text-decoration: none; cursor: pointer; }
@@ -40,6 +43,9 @@ button[aria-busy="true"] .icon { display: none; }
 button[aria-busy="true"]::before { content: ""; width: .9em; height: .9em; flex: none; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
 @media (prefers-reduced-motion: no-preference) {
   .button, button { transition: filter 140ms ease; }
+  .nav-links > a:not(.button) { transition: background-color 160ms ease, color 160ms ease; }
+  .button .icon:last-child { transition: transform 180ms ease; }
+  .button:hover .icon:last-child, .button:focus-visible .icon:last-child { transform: translateX(3px); }
   button[aria-busy="true"]::before { animation: spin .7s linear infinite; }
 }
 @keyframes spin { to { transform: rotate(1turn); } }
@@ -51,6 +57,7 @@ button:disabled { opacity: .48; cursor: default; }
 .skip-link:focus { transform: translateY(0); }
 @media (max-width: 540px) {
   .wrap { width: calc(100% - 28px); }
-  .nav-links { gap: 8px 15px; font-size: .87rem; }
+  .nav-links { gap: 4px 6px; font-size: .87rem; }
+  .nav-links > a:not(.button) { gap: 5px; padding-inline: 6px; }
   .top { gap: 8px 18px; }
 }
