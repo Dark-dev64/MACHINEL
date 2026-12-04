@@ -1,6 +1,10 @@
 const byId = id => document.getElementById(id);
 const form = byId('sku-form');
 const fields = form.elements;
+const categorySearch = fields.categoria;
+const categoryOptions = byId('category-options');
+const categories = [];
+let activeCategory = -1;
 const weeks = ['venta_0', 'venta_1', 'venta_2', 'venta_3'];
 const batch = new Map();
 const number = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 1 });
@@ -8,6 +12,92 @@ let checking = false;
 let batchVersion = 0;
 let formVersion = 0;
 let batchAlerts = [];
+
+function categoryKey(value) {
+  return value.trim().normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es');
+}
+
+function validateCategory(showError = false) {
+  const query = categoryKey(categorySearch.value);
+  const match = categories.find(name => categoryKey(name) === query);
+  const error = match ? '' : 'Selecciona una categoría de la lista.';
+  categorySearch.setCustomValidity(query ? error : '');
+  byId('category-error').textContent = showError ? error : '';
+  if (showError && error) categorySearch.setAttribute('aria-invalid', 'true');
+  else categorySearch.removeAttribute('aria-invalid');
+  return match;
+}
+
+function closeCategories() {
+  byId('category-popup').hidden = true;
+  categorySearch.setAttribute('aria-expanded', 'false');
+  categorySearch.removeAttribute('aria-activedescendant');
+  activeCategory = -1;
+}
+
+function chooseCategory(name) {
+  categorySearch.value = name;
+  validateCategory();
+  closeCategories();
+}
+
+function showCategories(query = '') {
+  const key = categoryKey(query);
+  const selected = categoryKey(categorySearch.value);
+  const options = categories.filter(name => categoryKey(name).includes(key)).map((name, index) => {
+    const option = element('li', name);
+    option.id = `category-option-${index}`;
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', String(categoryKey(name) === selected));
+    option.addEventListener('mousedown', event => event.preventDefault());
+    option.addEventListener('click', () => chooseCategory(name));
+    return option;
+  });
+  categoryOptions.replaceChildren(...options);
+  byId('category-empty').hidden = options.length > 0;
+  byId('category-popup').hidden = false;
+  categorySearch.setAttribute('aria-expanded', 'true');
+  categorySearch.removeAttribute('aria-activedescendant');
+  activeCategory = -1;
+}
+
+categorySearch.addEventListener('focus', () => showCategories());
+categorySearch.addEventListener('click', () => {
+  if (byId('category-popup').hidden) showCategories();
+});
+categorySearch.addEventListener('input', () => {
+  validateCategory();
+  showCategories(categorySearch.value);
+});
+categorySearch.addEventListener('blur', () => {
+  const match = validateCategory(Boolean(categorySearch.value));
+  if (match) categorySearch.value = match;
+  closeCategories();
+});
+categorySearch.addEventListener('invalid', () => validateCategory(true));
+categorySearch.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !byId('category-popup').hidden) {
+    event.preventDefault();
+    closeCategories();
+  } else if (event.key === 'Enter' && activeCategory >= 0) {
+    event.preventDefault();
+    chooseCategory(categoryOptions.children[activeCategory].textContent);
+  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    if (byId('category-popup').hidden) showCategories();
+    const options = categoryOptions.children;
+    if (!options.length) return;
+    options[activeCategory]?.classList.remove('option-active');
+    const direction = event.key === 'ArrowDown' ? 1 : -1;
+    activeCategory = activeCategory < 0 && direction < 0
+      ? options.length - 1
+      : (activeCategory + direction + options.length) % options.length;
+    const option = options[activeCategory];
+    option.classList.add('option-active');
+    categorySearch.setAttribute('aria-activedescendant', option.id);
+    option.scrollIntoView({ block: 'nearest' });
+  }
+});
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -52,6 +142,8 @@ async function request(path, body) {
 }
 
 function readProduct() {
+  const category = validateCategory();
+  if (category) categorySearch.value = category;
   fields.sku.value = fields.sku.value.trim();
   for (const key of ['lead_time_dias', 'precio_unitario']) {
     const input = fields[key];
@@ -187,6 +279,8 @@ byId('export-alerts').addEventListener('click', () => {
 byId('clear-form').addEventListener('click', () => {
   formVersion += 1;
   form.reset();
+  closeCategories();
+  validateCategory();
   for (const field of form.elements) field.setCustomValidity?.('');
   byId('prediction').replaceChildren();
   status('prediction-status', 'Introduce los datos de un producto o carga el ejemplo para empezar.');
@@ -194,7 +288,9 @@ byId('clear-form').addEventListener('click', () => {
   fields.sku.focus();
 });
 
-form.addEventListener('input', event => event.target.setCustomValidity?.(''));
+form.addEventListener('input', event => {
+  if (event.target !== categorySearch) event.target.setCustomValidity?.('');
+});
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const item = readProduct();
@@ -256,7 +352,8 @@ byId('check').onclick = async () => {
 async function initialize() {
   try {
     const health = await request('/salud');
-    for (const name of health.categorias) fields.categoria.add(new Option(name, name));
+    categories.push(...health.categorias);
+    categorySearch.disabled = false;
     byId('predict').disabled = false;
     byId('add').disabled = false;
     byId('example').disabled = false;
@@ -274,6 +371,7 @@ async function initialize() {
             fields[key].setCustomValidity('');
           }
         }
+        chooseCategory(example.categoria);
         for (const [index, key] of weeks.entries()) fields[key].value = example.ventas_ultimas_4_semanas[index];
         status('form-status', 'Ejemplo cargado. Puedes modificar los datos o calcular la demanda.');
         return true;

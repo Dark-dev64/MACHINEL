@@ -50,4 +50,8 @@
   <symbol id="close" viewBox="0 0 24 24">
     <path d="m6 6 12 12M18 6 6 18"/>
   </symbol>
+  <symbol id="search" viewBox="0 0 24 24">
+    <circle cx="10.5" cy="10.5" r="5.5"/>
+    <path d="m15 15 5 5"/>
+  </symbol>
 </svg>

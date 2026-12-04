@@ -33,21 +33,39 @@
           <h2 id="form-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#box"></use></svg> Datos del producto</h2>
           <button class="secondary" id="example" type="button" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#play"></use></svg> Cargar ejemplo</button>
         </div>
+        <p class="form-intro muted">Completa la ficha y el historial de ventas para calcular la demanda del SKU o añadirlo a un lote.</p>
         <fieldset>
-          <legend><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#box"></use></svg> Producto e inventario</legend>
+          <legend><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#box"></use></svg> Identificación del producto</legend>
           <div class="grid">
             <label>Código SKU<input name="sku" required placeholder="SKU-0001"></label>
-            <label>Categoría<select name="categoria" required><option value="">Seleccionar</option></select></label>
+            <div class="category-field">
+              <label for="category-search">Categoría</label>
+              <div class="category-control">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#search"></use></svg>
+                <input id="category-search" name="categoria" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="category-options" aria-describedby="category-error" autocomplete="off" placeholder="Buscar categoría" required disabled>
+                <div class="category-popup" id="category-popup" hidden>
+                  <ul id="category-options" role="listbox" aria-label="Categorías del producto"></ul>
+                  <p id="category-empty" class="muted" role="status" hidden>No se encontraron categorías.</p>
+                </div>
+              </div>
+              <p id="category-error" class="field-error" aria-live="polite"></p>
+            </div>
             <label>Rotación<select name="categoria_rotacion" required><option value="">Seleccionar</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label>
             <label>Inicio de semana<input name="semana_inicio" type="date" required></label>
-            <label>Stock actual<input name="stock_actual" type="number" min="0" step="any" required></label>
-            <label>Plazo de reposición (días)<input name="lead_time_dias" type="number" min="0" step="any" required></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#layers"></use></svg> Inventario y reposición</legend>
+          <div class="grid">
+            <label>Stock actual (unidades)<input name="stock_actual" type="number" min="0" step="any" required></label>
+            <label>Plazo de reposición (días)<input name="lead_time_dias" type="number" min="0" step="any" aria-describedby="lead-help" required><small id="lead-help">Tiempo estimado hasta recibir el pedido.</small></label>
             <label>Precio unitario<input name="precio_unitario" type="number" min="0" step="any" required></label>
             <label>Margen (%)<input name="margen" type="number" min="0" max="100" step="any" required></label>
           </div>
         </fieldset>
         <fieldset>
           <legend><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#calendar"></use></svg> Ventas de las últimas cuatro semanas</legend>
+          <p class="field-help">Registra las unidades vendidas. Si en una semana no hubo ventas, ingresa 0.</p>
           <div class="grid weeks">
             <label>Hace 3 semanas<input name="venta_0" type="number" min="0" step="any" required></label>
             <label>Hace 2 semanas<input name="venta_1" type="number" min="0" step="any" required></label>
