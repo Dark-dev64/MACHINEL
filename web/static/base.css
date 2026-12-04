@@ -32,8 +32,9 @@ button, input, select { font: inherit; }
 .nav-links > a:not(.button), .site-footer a:not(.brand) { color: var(--muted); text-decoration: none; }
 .nav-links > a:hover, .nav-links > a[aria-current="page"], .site-footer a:hover { text-decoration: underline; }
 .site-footer { border-top: 1px solid var(--line); }
-.button, button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 43px; padding: 9px 15px; border: 1px solid transparent; border-radius: 7px; color: var(--mint-ink); background: var(--mint); font-weight: 700; text-decoration: none; cursor: pointer; }
+.button, button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 9px 15px; border: 1px solid transparent; border-radius: 7px; color: var(--mint-ink); background: var(--mint); font-weight: 700; text-decoration: none; cursor: pointer; }
 .button:hover, button:not(:disabled):hover { filter: brightness(1.12); }
+.button:active, button:not(:disabled):active { filter: brightness(.93); }
 .secondary { border-color: var(--line); background: var(--raised); color: var(--ink); }
 button:disabled { opacity: .48; cursor: default; }
 .eyebrow { color: var(--mint); font: 600 .76rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }

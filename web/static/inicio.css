@@ -1,7 +1,7 @@
 .hero { display: grid; grid-template-columns: 1.04fr 1fr; align-items: center; gap: clamp(28px, 6vw, 90px); padding-block: clamp(48px, 8vw, 112px); }
 .hero-copy { min-width: 0; }
 .signal-dot { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: var(--mint); vertical-align: .1em; }
-.hero h1 { margin-block: 17px 23px; font-size: clamp(3rem, 7vw, 6.55rem); line-height: .98; letter-spacing: -.08em; }
+.hero h1 { margin-block: 17px 23px; font-size: clamp(2.75rem, 6.5vw, 6rem); line-height: 1; letter-spacing: -.065em; text-wrap: balance; }
 .hero h1 em { color: var(--mint); font: inherit; }
 .hero-description { max-width: 41ch; color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.18rem); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }

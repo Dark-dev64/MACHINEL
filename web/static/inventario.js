@@ -60,7 +60,7 @@ function readProduct() {
 function showPrediction(item) {
   const values = [
     ['Demanda prevista', item.demanda_semanal_prevista, 'un.'],
-    ['Punto de reorden', item.punto_reorden, 'un.'],
+    ['Demanda durante la espera', item.demanda_durante_lead_time, 'un.'],
     ['Stock de seguridad', item.stock_seguridad, 'un.'],
     ['Cobertura de stock', item.cobertura_dias, 'días'],
   ];
@@ -73,7 +73,25 @@ function showPrediction(item) {
   const notice = element('div', '', item.alerta.hay_alerta ? 'notice warning' : 'notice');
   notice.append(element('strong', item.alerta.hay_alerta ? `Prioridad ${item.alerta.prioridad}` : 'Stock suficiente'),
     element('p', item.alerta.mensaje));
-  byId('prediction').replaceChildren(element('h3', item.sku), metrics, notice);
+  const title = element('h3', item.sku);
+  title.tabIndex = -1;
+  const comparison = element('div', '', 'stock-comparison');
+  comparison.append(element('h4', 'Stock frente al punto de reorden'));
+  const scale = Math.max(item.stock_actual, item.punto_reorden, 1);
+  for (const [label, value] of [['Stock actual', item.stock_actual], ['Punto de reorden', item.punto_reorden]]) {
+    const row = element('div', '', 'stock-row');
+    const caption = element('div', '', 'stock-value');
+    caption.append(element('span', label, 'muted'), element('strong', `${number.format(value)} un.`));
+    const track = element('span', '', 'stock-track');
+    track.setAttribute('aria-hidden', 'true');
+    const bar = element('span', '', 'stock-bar');
+    bar.style.width = `${100 * (value / scale)}%`;
+    track.append(bar);
+    row.append(caption, track);
+    comparison.append(row);
+  }
+  byId('prediction').replaceChildren(title, notice, comparison, metrics);
+  title.focus();
 }
 
 function renderBatch() {
@@ -224,7 +242,7 @@ async function initialize() {
     byId('predict').disabled = false;
     byId('add').disabled = false;
     byId('example').disabled = false;
-    byId('example').onclick = async () => {
+    const loadExample = async () => {
       const version = formVersion;
       byId('example').disabled = true;
       try {
@@ -239,12 +257,17 @@ async function initialize() {
         }
         for (const [index, key] of weeks.entries()) fields[key].value = example.ventas_ultimas_4_semanas[index];
         status('form-status', 'Ejemplo cargado. Puedes modificar los datos o calcular la demanda.');
+        return true;
       } catch (error) {
         if (version === formVersion) status('form-status', error.message, true);
       } finally {
         byId('example').disabled = false;
       }
     };
+    byId('example').onclick = loadExample;
+    if (new URLSearchParams(location.search).get('ejemplo') === '1' && await loadExample()) {
+      form.requestSubmit();
+    }
   } catch {
     status('form-status', 'No se pudieron cargar las categorías. Recarga la página para volver a intentar.', true);
   }
