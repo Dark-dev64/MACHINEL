@@ -49,6 +49,7 @@ function closeCategories() {
   categorySearch.setAttribute('aria-expanded', 'false');
   categorySearch.removeAttribute('aria-activedescendant');
   activeCategory = -1;
+  byId('category-toggle').setAttribute('aria-label', 'Mostrar categorías');
 }
 
 function chooseCategory(name) {
@@ -63,6 +64,7 @@ function showCategories(query = '') {
   const options = categories.filter(name => categoryKey(name).includes(key)).map((name, index) => {
     const option = element('li', name);
     option.prepend(icon(categoryIcons[categoryKey(name)] || 'box'));
+    if (categoryKey(name) === selected) option.append(icon('check'));
     option.id = `category-option-${index}`;
     option.setAttribute('role', 'option');
     option.setAttribute('aria-selected', String(categoryKey(name) === selected));
@@ -74,11 +76,21 @@ function showCategories(query = '') {
   byId('category-empty').hidden = options.length > 0;
   byId('category-popup').hidden = false;
   categorySearch.setAttribute('aria-expanded', 'true');
+  byId('category-toggle').setAttribute('aria-label', 'Ocultar categorías');
   categorySearch.removeAttribute('aria-activedescendant');
   activeCategory = -1;
 }
 
 categorySearch.addEventListener('focus', () => showCategories());
+byId('category-toggle').addEventListener('mousedown', event => event.preventDefault());
+byId('category-toggle').addEventListener('click', () => {
+  if (byId('category-popup').hidden) {
+    categorySearch.focus();
+    showCategories();
+  } else {
+    closeCategories();
+  }
+});
 categorySearch.addEventListener('click', () => {
   if (byId('category-popup').hidden) showCategories();
 });
@@ -247,6 +259,106 @@ function enhanceSelect(select) {
 const syncRotation = enhanceSelect(byId('rotation'));
 const syncPriority = enhanceSelect(byId('priority'));
 
+const weekDate = byId('week-date');
+const weekTrigger = byId('week-trigger');
+const calendar = byId('week-calendar');
+const calendarDates = byId('calendar-dates');
+const fullDate = new Intl.DateTimeFormat('es-PE', { dateStyle: 'full' });
+const monthTitle = new Intl.DateTimeFormat('es-PE', { month: 'long', year: 'numeric' });
+let activeDate;
+
+function dateValue(date) {
+  const pad = value => String(value).padStart(2, '0');
+  return `${String(date.getFullYear()).padStart(4, '0')}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function syncWeek() {
+  byId('week-value').textContent = weekDate.value
+    ? fullDate.format(new Date(`${weekDate.value}T12:00:00`))
+    : 'Elegir fecha';
+  byId('week-error').textContent = '';
+  weekTrigger.removeAttribute('aria-invalid');
+}
+
+function renderCalendar(focusDay = false) {
+  const year = activeDate.getFullYear();
+  const month = activeDate.getMonth();
+  const first = new Date(year, month, 1);
+  const count = new Date(year, month + 1, 0).getDate();
+  const today = dateValue(new Date());
+  const cells = [];
+  byId('calendar-caption').textContent = monthTitle.format(first);
+  for (let index = 0; index < (first.getDay() + 6) % 7; index += 1) {
+    const space = element('span', '');
+    space.setAttribute('aria-hidden', 'true');
+    cells.push(space);
+  }
+  for (let day = 1; day <= count; day += 1) {
+    const date = new Date(year, month, day);
+    const value = dateValue(date);
+    const button = element('button', String(day), 'calendar-day');
+    button.type = 'button';
+    button.tabIndex = day === activeDate.getDate() ? 0 : -1;
+    button.setAttribute('aria-label', fullDate.format(date));
+    button.setAttribute('aria-pressed', String(value === weekDate.value));
+    if (value === today) button.setAttribute('aria-current', 'date');
+    button.addEventListener('click', () => {
+      weekDate.value = value;
+      syncWeek();
+      calendar.close();
+    });
+    cells.push(button);
+  }
+  calendarDates.replaceChildren(...cells);
+  if (focusDay) calendarDates.querySelector('[tabindex="0"]').focus();
+}
+
+function moveMonth(offset) {
+  const next = new Date(activeDate.getFullYear(), activeDate.getMonth() + offset, 1);
+  if (next.getFullYear() < 100 || next.getFullYear() > 9999) return;
+  const last = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+  next.setDate(Math.min(activeDate.getDate(), last));
+  activeDate = next;
+  renderCalendar();
+}
+
+if (typeof calendar.showModal === 'function') {
+  weekDate.hidden = true;
+  weekTrigger.hidden = false;
+  byId('week-label').htmlFor = weekTrigger.id;
+  weekTrigger.addEventListener('click', () => {
+    activeDate = weekDate.value ? new Date(`${weekDate.value}T12:00:00`) : new Date();
+    renderCalendar();
+    calendar.showModal();
+    calendarDates.querySelector('[tabindex="0"]').focus();
+  });
+  byId('calendar-close').addEventListener('click', () => calendar.close());
+  byId('calendar-prev').addEventListener('click', () => moveMonth(-1));
+  byId('calendar-next').addEventListener('click', () => moveMonth(1));
+  byId('calendar-today').addEventListener('click', () => {
+    activeDate = new Date();
+    renderCalendar(true);
+  });
+  calendar.addEventListener('close', () => weekTrigger.focus());
+  weekDate.addEventListener('invalid', event => {
+    event.preventDefault();
+    weekTrigger.setAttribute('aria-invalid', 'true');
+    byId('week-error').textContent = 'Elige una fecha de inicio.';
+    if (!document.activeElement.matches(':invalid, [aria-invalid="true"]')) weekTrigger.focus();
+  });
+  calendarDates.addEventListener('keydown', event => {
+    const offsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    const offset = offsets[event.key];
+    if (!offset) return;
+    event.preventDefault();
+    const next = new Date(activeDate);
+    next.setDate(next.getDate() + offset);
+    if (next.getFullYear() < 100 || next.getFullYear() > 9999) return;
+    activeDate = next;
+    renderCalendar(true);
+  });
+}
+
 function status(id, message, error = false) {
   const node = byId(id);
   node.textContent = message;
@@ -410,6 +522,7 @@ byId('clear-form').addEventListener('click', () => {
   formVersion += 1;
   form.reset();
   syncRotation();
+  syncWeek();
   closeCategories();
   validateCategory();
   for (const field of form.elements) field.setCustomValidity?.('');
@@ -485,6 +598,7 @@ async function initialize() {
     const health = await request('/salud');
     categories.push(...health.categorias);
     categorySearch.disabled = false;
+    byId('category-toggle').disabled = false;
     byId('predict').disabled = false;
     byId('add').disabled = false;
     byId('example').disabled = false;
@@ -504,6 +618,7 @@ async function initialize() {
         }
         chooseCategory(example.categoria);
         syncRotation();
+        syncWeek();
         for (const [index, key] of weeks.entries()) fields[key].value = example.ventas_ultimas_4_semanas[index];
         status('form-status', 'Ejemplo cargado. Puedes modificar los datos o calcular la demanda.');
         return true;
