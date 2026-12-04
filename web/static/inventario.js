@@ -1,0 +1,192 @@
+const byId = id => document.getElementById(id);
+const form = byId('sku-form');
+const fields = form.elements;
+const weeks = ['venta_0', 'venta_1', 'venta_2', 'venta_3'];
+const batch = new Map();
+const number = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 1 });
+let checking = false;
+let batchVersion = 0;
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function status(id, message, error = false) {
+  const node = byId(id);
+  node.textContent = message;
+  node.classList.toggle('error', error);
+}
+
+async function request(path, body) {
+  const options = body === undefined ? undefined : {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body),
+  };
+  const response = await fetch(path, options);
+  if (!response.ok) {
+    if (response.status === 422) {
+      const result = await response.json();
+      throw new Error(result.detail.map(issue => issue.msg).join(' • '));
+    }
+    throw new Error(`El servidor respondió con HTTP ${response.status}. Intenta de nuevo.`);
+  }
+  return response.json();
+}
+
+function readProduct() {
+  fields.sku.value = fields.sku.value.trim();
+  for (const key of ['lead_time_dias', 'precio_unitario']) {
+    const input = fields[key];
+    input.setCustomValidity(input.valueAsNumber === 0 ? 'Ingresa un valor mayor que cero.' : '');
+  }
+  if (!form.reportValidity()) return null;
+  const item = {};
+  for (const [key, value] of new FormData(form)) {
+    const input = fields[key];
+    item[key] = input.type === 'number' ? input.valueAsNumber : value;
+  }
+  item.margen /= 100;
+  item.ventas_ultimas_4_semanas = weeks.map(key => item[key]);
+  for (const key of weeks) delete item[key];
+  return item;
+}
+
+function showPrediction(item) {
+  const values = [
+    ['Demanda prevista', item.demanda_semanal_prevista, 'un.'],
+    ['Punto de reorden', item.punto_reorden, 'un.'],
+    ['Stock de seguridad', item.stock_seguridad, 'un.'],
+    ['Cobertura de stock', item.cobertura_dias, 'días'],
+  ];
+  const metrics = element('div', '', 'metrics');
+  for (const [label, value, unit] of values) {
+    const block = element('div', '', 'metric');
+    block.append(element('span', label, 'muted'), element('strong', value === null ? 'Sin estimación' : `${number.format(value)} ${unit}`));
+    metrics.append(block);
+  }
+  const notice = element('div', '', item.alerta.hay_alerta ? 'notice warning' : 'notice');
+  notice.append(element('strong', item.alerta.hay_alerta ? `Prioridad ${item.alerta.prioridad}` : 'Stock suficiente'),
+    element('p', item.alerta.mensaje));
+  byId('prediction').replaceChildren(element('h3', item.sku), metrics, notice);
+}
+
+function renderBatch() {
+  byId('count').textContent = `${batch.size} SKU`;
+  byId('batch-empty').hidden = batch.size > 0;
+  byId('check').disabled = checking || batch.size === 0;
+  const entries = Array.from(batch.values(), item => {
+    const entry = element('li', '');
+    const remove = element('button', 'Quitar', 'secondary');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', `Quitar ${item.sku}`);
+    remove.onclick = () => {
+      batch.delete(item.sku);
+      batchChanged();
+      (byId('batch').querySelector('button') || byId('add')).focus();
+    };
+    entry.append(element('span', `${item.sku} · ${item.categoria}`), remove);
+    return entry;
+  });
+  byId('batch').replaceChildren(...entries);
+}
+
+function batchChanged() {
+  batchVersion += 1;
+  byId('alerts').replaceChildren();
+  status('batch-status', '');
+  renderBatch();
+}
+
+form.addEventListener('input', event => event.target.setCustomValidity?.(''));
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const item = readProduct();
+  if (!item || byId('predict').disabled) return;
+  byId('predict').disabled = true;
+  byId('prediction').replaceChildren();
+  status('prediction-status', 'Calculando el pronóstico…');
+  try {
+    showPrediction(await request('/predecir', item));
+    status('prediction-status', '');
+  } catch (error) {
+    status('prediction-status', error.message, true);
+  } finally {
+    byId('predict').disabled = false;
+  }
+});
+
+byId('add').onclick = () => {
+  const item = readProduct();
+  if (!item) return;
+  const exists = batch.has(item.sku);
+  if (batch.size >= 1000 && !exists) {
+    status('form-status', 'El lote admite hasta 1000 SKU.', true);
+    return;
+  }
+  batch.set(item.sku, item);
+  batchChanged();
+  status('form-status', exists ? `${item.sku} se actualizó en el lote.` : `${item.sku} se añadió al lote.`);
+};
+
+byId('check').onclick = async () => {
+  checking = true;
+  const version = batchVersion;
+  renderBatch();
+  byId('alerts').replaceChildren();
+  status('batch-status', 'Evaluando los productos…');
+  try {
+    const result = await request('/alertas', { items: [...batch.values()] });
+    if (version !== batchVersion) return;
+    status('batch-status', result.total_alertas === 0
+      ? `Se evaluaron ${result.total_evaluados} SKU. Ninguno requiere reposición.`
+      : `SKU evaluados: ${result.total_evaluados}. Con alerta: ${result.total_alertas}.`);
+    for (const item of result.alertas) {
+      const row = element('li', '');
+      row.append(element('strong', `${item.sku} · Prioridad ${item.alerta.prioridad}`),
+        element('p', item.alerta.mensaje, 'muted'));
+      byId('alerts').append(row);
+    }
+  } catch (error) {
+    if (version === batchVersion) status('batch-status', error.message, true);
+  } finally {
+    checking = false;
+    byId('check').disabled = batch.size === 0;
+  }
+};
+
+async function initialize() {
+  try {
+    const health = await request('/salud');
+    for (const name of health.categorias) fields.categoria.add(new Option(name, name));
+    byId('predict').disabled = false;
+    byId('add').disabled = false;
+    byId('example').disabled = false;
+    byId('example').onclick = async () => {
+      byId('example').disabled = true;
+      try {
+        const spec = await request('/openapi.json');
+        const example = spec.components.schemas.DatosSKU.example;
+        for (const [key, value] of Object.entries(example)) {
+          if (fields[key]) {
+            fields[key].value = key === 'margen' ? value * 100 : value;
+            fields[key].setCustomValidity('');
+          }
+        }
+        for (const [index, key] of weeks.entries()) fields[key].value = example.ventas_ultimas_4_semanas[index];
+        status('form-status', 'Ejemplo cargado. Puedes modificar los datos o calcular la demanda.');
+      } catch (error) {
+        status('form-status', error.message, true);
+      } finally {
+        byId('example').disabled = false;
+      }
+    };
+  } catch {
+    status('form-status', 'No se pudieron cargar las categorías. Recarga la página para volver a intentar.', true);
+  }
+}
+
+initialize();

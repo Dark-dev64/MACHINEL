@@ -2,5 +2,14 @@
 !Dockerfile
 !requirements.txt
 !app.py
-!knn_model.joblib
-!scaler.joblib
+!machinel/
+!machinel/*.py
+!models/
+!models/knn_model.joblib
+!models/scaler.joblib
+!web/
+!web/inventario.html
+!web/static/
+!web/static/inventario.css
+!web/static/inventario.js
+!web/static/logo.png

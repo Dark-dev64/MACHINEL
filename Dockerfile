@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -10,7 +10,10 @@ COPY requirements.txt ./
 RUN python -m pip install --no-cache-dir -r requirements.txt \
     && useradd --no-create-home --uid 10001 api
 
-COPY app.py inventario.html knn_model.joblib scaler.joblib ./
+COPY app.py ./
+COPY machinel/ ./machinel/
+COPY models/ ./models/
+COPY web/ ./web/
 
 USER api
 EXPOSE 8000
