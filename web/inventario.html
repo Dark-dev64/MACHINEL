@@ -43,6 +43,7 @@
               <div class="category-control">
                 <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#search"></use></svg>
                 <input id="category-search" name="categoria" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="category-options" aria-describedby="category-error" autocomplete="off" placeholder="Buscar categoría" required disabled>
+                <svg class="icon category-chevron" aria-hidden="true" focusable="false"><use href="/static/icons.svg#chevron"></use></svg>
                 <div class="category-popup" id="category-popup" hidden>
                   <ul id="category-options" role="listbox" aria-label="Categorías del producto"></ul>
                   <p id="category-empty" class="muted" role="status" hidden>No se encontraron categorías.</p>
@@ -50,7 +51,15 @@
               </div>
               <p id="category-error" class="field-error" aria-live="polite"></p>
             </div>
-            <label>Rotación<select name="categoria_rotacion" required><option value="">Seleccionar</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label>
+            <div class="picker-field">
+              <label id="rotation-label" for="rotation">Rotación</label>
+              <select id="rotation" name="categoria_rotacion" required>
+                <option value="" data-icon="sliders">Seleccionar rotación</option>
+                <option value="alta" data-icon="trend">Alta</option>
+                <option value="media" data-icon="sliders">Media</option>
+                <option value="baja" data-icon="trend-down">Baja</option>
+              </select>
+            </div>
             <label>Inicio de semana<input name="semana_inicio" type="date" required></label>
           </div>
         </fieldset>
@@ -103,15 +112,16 @@
           <button id="check" type="button" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#bell"></use></svg> Evaluar alertas</button>
           <p id="batch-status" class="status muted" role="status"></p>
           <div class="alert-tools" id="alert-tools" hidden>
-            <label>Prioridad
+            <div class="picker-field">
+              <label id="priority-label" for="priority">Prioridad</label>
               <select id="priority">
-                <option value="">Todas</option>
-                <option value="urgente">Urgente</option>
-                <option value="alta">Alta</option>
-                <option value="media">Media</option>
-                <option value="baja">Baja</option>
+                <option value="" data-icon="layers">Todas</option>
+                <option value="urgente" data-icon="bell">Urgente</option>
+                <option value="alta" data-icon="trend">Alta</option>
+                <option value="media" data-icon="sliders">Media</option>
+                <option value="baja" data-icon="trend-down">Baja</option>
               </select>
-            </label>
+            </div>
             <button class="secondary" id="export-alerts" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#download"></use></svg> Descargar CSV</button>
           </div>
           <p id="filter-status" class="status muted" role="status"></p>

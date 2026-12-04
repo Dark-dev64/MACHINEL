@@ -17,6 +17,22 @@ function categoryKey(value) {
   return value.trim().normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es');
 }
 
+const categoryIcons = {
+  'adhesivos y selladores': 'drop',
+  cerrajeria: 'tool',
+  construccion: 'layers',
+  electricidad: 'bolt',
+  griferia: 'drop',
+  'herramientas electricas': 'bolt',
+  'herramientas manuales': 'tool',
+  iluminacion: 'bolt',
+  jardineria: 'leaf',
+  pintura: 'drop',
+  plomeria: 'drop',
+  'seguridad industrial': 'check',
+  tornilleria: 'tool',
+};
+
 function validateCategory(showError = false) {
   const query = categoryKey(categorySearch.value);
   const match = categories.find(name => categoryKey(name) === query);
@@ -46,6 +62,7 @@ function showCategories(query = '') {
   const selected = categoryKey(categorySearch.value);
   const options = categories.filter(name => categoryKey(name).includes(key)).map((name, index) => {
     const option = element('li', name);
+    option.prepend(icon(categoryIcons[categoryKey(name)] || 'box'));
     option.id = `category-option-${index}`;
     option.setAttribute('role', 'option');
     option.setAttribute('aria-selected', String(categoryKey(name) === selected));
@@ -117,6 +134,118 @@ function icon(name) {
   svg.append(use);
   return svg;
 }
+
+function enhanceSelect(select) {
+  const control = element('div', '', 'picker-control');
+  const trigger = element('button', '', 'picker-trigger');
+  const value = element('span', '', 'picker-value');
+  const list = element('ul', '', 'picker-list');
+  const error = element('p', '', 'field-error');
+  const label = byId(`${select.id}-label`);
+  let active = 0;
+
+  trigger.type = 'button';
+  trigger.id = `${select.id}-trigger`;
+  value.id = `${select.id}-value`;
+  list.id = `${select.id}-options`;
+  error.id = `${select.id}-error`;
+  list.hidden = true;
+  label.htmlFor = trigger.id;
+  trigger.setAttribute('role', 'combobox');
+  trigger.setAttribute('aria-expanded', 'false');
+  trigger.setAttribute('aria-controls', list.id);
+  trigger.setAttribute('aria-labelledby', `${label.id} ${value.id}`);
+  trigger.setAttribute('aria-describedby', error.id);
+  if (select.required) trigger.setAttribute('aria-required', 'true');
+  list.setAttribute('role', 'listbox');
+  list.setAttribute('aria-labelledby', label.id);
+  error.setAttribute('aria-live', 'polite');
+
+  const choices = [...select.options].filter(option => !select.required || option.value);
+  const rows = choices.map((option, index) => {
+    const row = element('li', option.textContent);
+    row.id = `${select.id}-option-${index}`;
+    row.setAttribute('role', 'option');
+    row.prepend(icon(option.dataset.icon));
+    row.addEventListener('mousedown', event => event.preventDefault());
+    row.addEventListener('click', () => choose(index));
+    list.append(row);
+    return row;
+  });
+
+  function sync() {
+    const selected = select.selectedOptions[0];
+    value.replaceChildren(icon(selected.dataset.icon), selected.textContent);
+    for (const [index, row] of rows.entries()) {
+      row.setAttribute('aria-selected', String(choices[index] === selected));
+    }
+    trigger.removeAttribute('aria-invalid');
+    error.textContent = '';
+  }
+
+  function highlight(index) {
+    rows[active].classList.remove('option-active');
+    active = index;
+    rows[active].classList.add('option-active');
+    trigger.setAttribute('aria-activedescendant', rows[active].id);
+    rows[active].scrollIntoView({ block: 'nearest' });
+  }
+
+  function open() {
+    list.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    highlight(Math.max(0, choices.indexOf(select.selectedOptions[0])));
+  }
+
+  function close() {
+    list.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.removeAttribute('aria-activedescendant');
+  }
+
+  function choose(index) {
+    select.value = choices[index].value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    close();
+  }
+
+  trigger.addEventListener('click', () => list.hidden ? open() : close());
+  trigger.addEventListener('blur', close);
+  trigger.addEventListener('keydown', event => {
+    const { key } = event;
+    if (key === 'ArrowDown' || key === 'ArrowUp') {
+      event.preventDefault();
+      if (list.hidden) open();
+      else highlight((active + (key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length);
+    } else if (!list.hidden && (key === 'Enter' || key === ' ')) {
+      event.preventDefault();
+      choose(active);
+    } else if (!list.hidden && (key === 'Home' || key === 'End')) {
+      event.preventDefault();
+      highlight(key === 'Home' ? 0 : rows.length - 1);
+    } else if (!list.hidden && key === 'Escape') {
+      event.preventDefault();
+      close();
+    }
+  });
+  select.addEventListener('change', sync);
+  select.addEventListener('invalid', event => {
+    event.preventDefault();
+    trigger.setAttribute('aria-invalid', 'true');
+    error.textContent = 'Selecciona una opción.';
+    if (!document.activeElement.matches(':invalid')) trigger.focus();
+  });
+
+  control.append(trigger, list);
+  trigger.append(value, icon('chevron'));
+  select.after(control, error);
+  select.hidden = true;
+  sync();
+  return sync;
+}
+
+const syncRotation = enhanceSelect(byId('rotation'));
+const syncPriority = enhanceSelect(byId('priority'));
 
 function status(id, message, error = false) {
   const node = byId(id);
@@ -235,6 +364,7 @@ function visibleAlerts() {
 function showBatchAlerts(alerts) {
   batchAlerts = alerts;
   byId('priority').value = '';
+  syncPriority();
   byId('alert-tools').hidden = alerts.length === 0;
   renderAlerts();
 }
@@ -279,6 +409,7 @@ byId('export-alerts').addEventListener('click', () => {
 byId('clear-form').addEventListener('click', () => {
   formVersion += 1;
   form.reset();
+  syncRotation();
   closeCategories();
   validateCategory();
   for (const field of form.elements) field.setCustomValidity?.('');
@@ -372,6 +503,7 @@ async function initialize() {
           }
         }
         chooseCategory(example.categoria);
+        syncRotation();
         for (const [index, key] of weeks.entries()) fields[key].value = example.ventas_ultimas_4_semanas[index];
         status('form-status', 'Ejemplo cargado. Puedes modificar los datos o calcular la demanda.');
         return true;
