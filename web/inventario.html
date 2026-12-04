@@ -5,78 +5,104 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MachineL | Demanda y reposición</title>
   <link rel="icon" type="image/png" href="/static/logo.png">
+  <link rel="stylesheet" href="/static/base.css">
   <link rel="stylesheet" href="/static/inventario.css">
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <div class="top"><span class="brand"><img src="/static/logo.png" width="36" height="36" alt="">MachineL</span><a href="/docs">Documentación de la API</a></div>
-      <div class="intro">
-        <h1>Demanda y reposición</h1>
-        <p>Estima las ventas de la próxima semana y detecta qué productos necesitan reposición.</p>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <nav class="wrap top" aria-label="Navegación principal">
+      <a class="brand" href="/"><img src="/static/logo.png" width="34" height="34" alt="">MachineL</a>
+      <div class="nav-links">
+        <a href="/">Inicio</a>
+        <a href="/inventario" aria-current="page">Inventario</a>
+        <a href="#lote">Alertas por lote</a>
+        <a href="/docs">API</a>
       </div>
-    </div>
+    </nav>
   </header>
-  <main class="wrap">
-    <form id="sku-form" class="panel" aria-labelledby="form-title">
-      <div class="section-head">
-        <h2 id="form-title">Datos del producto</h2>
-        <button class="secondary" id="example" type="button" disabled>Cargar ejemplo</button>
-      </div>
-      <fieldset>
-        <legend>Producto e inventario</legend>
-        <div class="grid">
-          <label>Código SKU<input name="sku" required placeholder="SKU-0001"></label>
-          <label>Categoría<select name="categoria" required><option value="">Seleccionar</option></select></label>
-          <label>Rotación<select name="categoria_rotacion" required><option value="">Seleccionar</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label>
-          <label>Inicio de semana<input name="semana_inicio" type="date" required></label>
-          <label>Stock actual<input name="stock_actual" type="number" min="0" step="any" required></label>
-          <label>Plazo de reposición (días)<input name="lead_time_dias" type="number" min="0" step="any" required></label>
-          <label>Precio unitario<input name="precio_unitario" type="number" min="0" step="any" required></label>
-          <label>Margen (%)<input name="margen" type="number" min="0" max="100" step="any" required></label>
+  <main class="wrap" id="contenido">
+    <div class="intro">
+      <p class="eyebrow">Área de trabajo</p>
+      <h1>Demanda y reposición</h1>
+      <p class="muted">Calcula el pronóstico por producto o evalúa varios SKU en un lote.</p>
+    </div>
+    <div class="workspace">
+      <form id="sku-form" class="panel" aria-labelledby="form-title">
+        <div class="section-head">
+          <h2 id="form-title">Datos del producto</h2>
+          <button class="secondary" id="example" type="button" disabled>Cargar ejemplo</button>
         </div>
-      </fieldset>
-      <fieldset>
-        <legend>Ventas de las últimas cuatro semanas</legend>
-        <div class="grid weeks">
-          <label>Hace 3 semanas<input name="venta_0" type="number" min="0" step="any" required></label>
-          <label>Hace 2 semanas<input name="venta_1" type="number" min="0" step="any" required></label>
-          <label>Semana anterior<input name="venta_2" type="number" min="0" step="any" required></label>
-          <label>Semana actual<input name="venta_3" type="number" min="0" step="any" required></label>
+        <fieldset>
+          <legend>Producto e inventario</legend>
+          <div class="grid">
+            <label>Código SKU<input name="sku" required placeholder="SKU-0001"></label>
+            <label>Categoría<select name="categoria" required><option value="">Seleccionar</option></select></label>
+            <label>Rotación<select name="categoria_rotacion" required><option value="">Seleccionar</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label>
+            <label>Inicio de semana<input name="semana_inicio" type="date" required></label>
+            <label>Stock actual<input name="stock_actual" type="number" min="0" step="any" required></label>
+            <label>Plazo de reposición (días)<input name="lead_time_dias" type="number" min="0" step="any" required></label>
+            <label>Precio unitario<input name="precio_unitario" type="number" min="0" step="any" required></label>
+            <label>Margen (%)<input name="margen" type="number" min="0" max="100" step="any" required></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Ventas de las últimas cuatro semanas</legend>
+          <div class="grid weeks">
+            <label>Hace 3 semanas<input name="venta_0" type="number" min="0" step="any" required></label>
+            <label>Hace 2 semanas<input name="venta_1" type="number" min="0" step="any" required></label>
+            <label>Semana anterior<input name="venta_2" type="number" min="0" step="any" required></label>
+            <label>Semana actual<input name="venta_3" type="number" min="0" step="any" required></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Indicadores de demanda</legend>
+          <div class="grid">
+            <label>Promedio semanal<input name="promedio_semanal" type="number" min="0" step="any" required></label>
+            <label>Variación de demanda (coeficiente)<input name="cv_demanda" type="number" min="0" step="any" required></label>
+            <label>Semanas con ventas (%)<input name="frecuencia_venta" type="number" min="0" max="100" step="any" required></label>
+            <label>Estacionalidad (dispersión mensual)<input name="estacionalidad" type="number" min="0" step="any" required></label>
+            <label>Días desde la última venta<input name="dias_desde_ultima_venta" type="number" min="0" step="1" required></label>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <button id="predict" type="submit" disabled>Calcular demanda</button>
+          <button class="secondary" id="add" type="button" disabled>Añadir al lote</button>
+          <button class="secondary" id="clear-form" type="button">Limpiar formulario</button>
         </div>
-      </fieldset>
-      <fieldset>
-        <legend>Indicadores de demanda</legend>
-        <div class="grid">
-          <label>Promedio semanal<input name="promedio_semanal" type="number" min="0" step="any" required></label>
-          <label>Variación de demanda (coeficiente)<input name="cv_demanda" type="number" min="0" step="any" required></label>
-          <label>Semanas con ventas (%)<input name="frecuencia_venta" type="number" min="0" max="100" step="any" required></label>
-          <label>Estacionalidad (dispersión mensual)<input name="estacionalidad" type="number" min="0" step="any" required></label>
-          <label>Días desde la última venta<input name="dias_desde_ultima_venta" type="number" min="0" step="1" required></label>
-        </div>
-      </fieldset>
-      <div class="actions">
-        <button id="predict" type="submit" disabled>Calcular demanda</button>
-        <button class="secondary" id="add" type="button" disabled>Añadir al lote</button>
-      </div>
-      <p id="form-status" class="status muted" role="status"></p>
-    </form>
-    <aside>
-      <section class="panel" aria-labelledby="prediction-title">
-        <h2 id="prediction-title">Pronóstico semanal</h2>
-        <p id="prediction-status" class="status muted" role="status">Introduce los datos de un producto o carga el ejemplo para empezar.</p>
-        <div id="prediction" aria-live="polite"></div>
-      </section>
-      <section class="panel" aria-labelledby="batch-title">
-        <div class="section-head"><h2 id="batch-title">Alertas por lote</h2><span id="count" class="muted">0 SKU</span></div>
-        <p id="batch-empty" class="status muted">Añade productos desde el formulario para evaluarlos juntos.</p>
-        <ul id="batch"></ul>
-        <button id="check" type="button" disabled>Evaluar alertas</button>
-        <p id="batch-status" class="status muted" role="status"></p>
-        <ul id="alerts" class="alert-list" aria-live="polite"></ul>
-      </section>
-    </aside>
+        <p id="form-status" class="status muted" role="status"></p>
+      </form>
+      <aside>
+        <section class="panel" aria-labelledby="prediction-title">
+          <h2 id="prediction-title">Pronóstico semanal</h2>
+          <p id="prediction-status" class="status muted" role="status">Introduce los datos de un producto o carga el ejemplo para empezar.</p>
+          <div id="prediction" aria-live="polite"></div>
+        </section>
+        <section class="panel" id="lote" aria-labelledby="batch-title">
+          <div class="section-head"><h2 id="batch-title">Alertas por lote</h2><span id="count" class="muted">0 SKU</span></div>
+          <p id="batch-empty" class="status muted">Añade productos desde el formulario para evaluarlos juntos.</p>
+          <ul id="batch"></ul>
+          <button id="check" type="button" disabled>Evaluar alertas</button>
+          <p id="batch-status" class="status muted" role="status"></p>
+          <div class="alert-tools" id="alert-tools" hidden>
+            <label>Prioridad
+              <select id="priority">
+                <option value="">Todas</option>
+                <option value="urgente">Urgente</option>
+                <option value="alta">Alta</option>
+                <option value="media">Media</option>
+                <option value="baja">Baja</option>
+              </select>
+            </label>
+            <button class="secondary" id="export-alerts" type="button">Descargar CSV</button>
+          </div>
+          <p id="filter-status" class="status muted" role="status"></p>
+          <ul id="alerts" class="alert-list" aria-live="polite"></ul>
+        </section>
+      </aside>
+    </div>
   </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="/">MachineL</a><a href="/docs">Documentación de la API</a></div></footer>
   <script src="/static/inventario.js" defer></script>
 </body>
 </html>

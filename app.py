@@ -31,6 +31,11 @@ async def error_validacion(_request: Request, exc: RequestValidationError) -> JS
 
 
 @app.get("/", include_in_schema=False)
+def inicio():
+    return FileResponse(WEB / "inicio.html", media_type="text/html")
+
+
+@app.get("/inventario", include_in_schema=False)
 def interfaz():
     return FileResponse(WEB / "inventario.html", media_type="text/html")
 

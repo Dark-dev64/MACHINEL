@@ -9,7 +9,10 @@
 !models/scaler.joblib
 !web/
 !web/inventario.html
+!web/inicio.html
 !web/static/
+!web/static/base.css
+!web/static/inicio.css
 !web/static/inventario.css
 !web/static/inventario.js
 !web/static/logo.png

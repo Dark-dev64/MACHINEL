@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Pronostica la demanda semanal y prioriza la reposición de productos de ferretería.">
+  <title>MachineL | Pronóstico de inventario</title>
+  <link rel="icon" type="image/png" href="/static/logo.png">
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/inicio.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <nav class="wrap top" aria-label="Navegación principal">
+      <a class="brand" href="/" aria-current="page"><img src="/static/logo.png" width="34" height="34" alt="">MachineL</a>
+      <div class="nav-links">
+        <a href="#flujo">Cómo funciona</a>
+        <a href="/docs">API</a>
+        <a class="button primary" href="/inventario">Abrir inventario <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
+  <main id="contenido">
+    <section class="wrap hero" aria-labelledby="titulo">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span> Planificación para ferreterías</p>
+        <h1 id="titulo">Repón a tiempo.<br><em>Con datos.</em></h1>
+        <p class="hero-description">Estima la demanda de la próxima semana, calcula el punto de reorden y descubre qué productos necesitan atención primero.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="/inventario">Analizar un producto <span aria-hidden="true">→</span></a>
+          <a class="button secondary" href="/inventario#lote">Ir a alertas por lote</a>
+        </div>
+      </div>
+      <figure class="forecast" aria-labelledby="grafica-titulo">
+        <figcaption class="forecast-head">
+          <div><p class="eyebrow">Demanda semanal</p><h2 id="grafica-titulo">Tornillo hexagonal</h2></div>
+          <span class="sample-label">Datos de ejemplo</span>
+        </figcaption>
+        <div class="forecast-summary"><strong>76</strong><span>unidades previstas<br>para la próxima semana</span></div>
+        <div class="chart" role="img" aria-label="Ventas de ejemplo: 42, 58, 80 y 65 unidades en las últimas cuatro semanas y pronóstico de 76 unidades para la próxima.">
+          <div class="chart-scale" aria-hidden="true"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+          <div class="chart-columns" aria-hidden="true">
+            <div><span class="bar bar-42"></span><small>−3 sem.</small></div>
+            <div><span class="bar bar-58"></span><small>−2 sem.</small></div>
+            <div><span class="bar bar-80"></span><small>−1 sem.</small></div>
+            <div><span class="bar bar-65"></span><small>Actual</small></div>
+            <div><span class="bar bar-76 projected"></span><small>Próxima</small></div>
+          </div>
+        </div>
+        <div class="chart-legend"><span><i></i> Ventas observadas</span><span><i></i> Pronóstico</span></div>
+      </figure>
+    </section>
+    <section class="wrap workflow" id="flujo" aria-labelledby="flujo-titulo">
+      <p class="eyebrow">Herramientas de inventario</p>
+      <h2 id="flujo-titulo">De la demanda a la reposición</h2>
+      <div class="workflow-grid">
+        <article>
+          <span class="step-symbol" aria-hidden="true">↗</span>
+          <h3>Pronóstico por SKU</h3>
+          <p>Usa las ventas recientes y los indicadores del producto para estimar su demanda semanal.</p>
+          <a href="/inventario">Calcular pronóstico <span aria-hidden="true">→</span></a>
+        </article>
+        <article>
+          <span class="step-symbol" aria-hidden="true">≡</span>
+          <h3>Alertas por lote</h3>
+          <p>Evalúa varios SKU, filtra las prioridades y descarga las alertas en CSV.</p>
+          <a href="/inventario#lote">Revisar alertas <span aria-hidden="true">→</span></a>
+        </article>
+        <article>
+          <span class="step-symbol" aria-hidden="true">{ }</span>
+          <h3>Integración con la API</h3>
+          <p>Consulta los esquemas y prueba las operaciones de predicción y alertas desde OpenAPI.</p>
+          <a href="/docs">Explorar la API <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="/">MachineL</a><a href="/docs">Documentación de la API</a></div></footer>
+</body>
+</html>

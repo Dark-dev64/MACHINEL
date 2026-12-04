@@ -8,8 +8,8 @@ API FastAPI que predice demanda semanal y genera alertas de reabastecimiento.
 app.py        Rutas y punto de entrada de FastAPI
 machinel/    Validación, carga del modelo y lógica de predicción
 models/      Modelo KNN y preprocesador entrenados
-web/         HTML de la interfaz de inventario
-web/static/  Estilos, JavaScript y logo
+web/         Portada y área de trabajo de inventario
+web/static/  Estilos compartidos, estilos de página, JavaScript y logo
 ```
 
 ## Arranque local
@@ -21,7 +21,7 @@ python -m pip install -r requirements.txt
 python -m uvicorn app:app --reload
 ```
 
-Abre la interfaz en http://127.0.0.1:8000/ y la documentación de la API en http://127.0.0.1:8000/docs.
+Abre la portada en http://127.0.0.1:8000/ y el área de trabajo en http://127.0.0.1:8000/inventario. Al evaluar un lote, puedes filtrar por prioridad y descargar las alertas visibles como CSV. La documentación de la API está en http://127.0.0.1:8000/docs.
 
 ## Arranque con Docker
 

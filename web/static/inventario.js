@@ -6,6 +6,8 @@ const batch = new Map();
 const number = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 1 });
 let checking = false;
 let batchVersion = 0;
+let formVersion = 0;
+let batchAlerts = [];
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -96,24 +98,86 @@ function renderBatch() {
 
 function batchChanged() {
   batchVersion += 1;
-  byId('alerts').replaceChildren();
+  showBatchAlerts([]);
   status('batch-status', '');
   renderBatch();
 }
+
+function visibleAlerts() {
+  const priority = byId('priority').value;
+  return priority ? batchAlerts.filter(item => item.alerta.prioridad === priority) : batchAlerts;
+}
+
+function showBatchAlerts(alerts) {
+  batchAlerts = alerts;
+  byId('priority').value = '';
+  byId('alert-tools').hidden = alerts.length === 0;
+  renderAlerts();
+}
+
+function renderAlerts() {
+  const alerts = visibleAlerts();
+  const rows = alerts.map(item => {
+    const row = element('li', '');
+    row.append(element('strong', `${item.sku} · Prioridad ${item.alerta.prioridad}`),
+      element('p', item.alerta.mensaje, 'muted'));
+    return row;
+  });
+  byId('alerts').replaceChildren(...rows);
+  byId('export-alerts').disabled = alerts.length === 0;
+  status('filter-status', batchAlerts.length && !alerts.length ? 'No hay alertas con esta prioridad.' : '');
+}
+
+function csvCell(value) {
+  const text = String(value);
+  const safe = /^[\s\uFEFF]*[=+\-@]/u.test(text) ? `'${text}` : text;
+  return `"${safe.replaceAll('"', '""')}"`;
+}
+
+byId('priority').addEventListener('change', renderAlerts);
+byId('export-alerts').addEventListener('click', () => {
+  const headers = ['SKU', 'Categoría', 'Prioridad', 'Demanda prevista', 'Stock actual', 'Punto de reorden', 'Mensaje'];
+  const rows = visibleAlerts().map(item => [
+    item.sku, item.categoria, item.alerta.prioridad, item.demanda_semanal_prevista,
+    item.stock_actual, item.punto_reorden, item.alerta.mensaje,
+  ]);
+  const csv = [headers, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'machinel-alertas.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+byId('clear-form').addEventListener('click', () => {
+  formVersion += 1;
+  form.reset();
+  for (const field of form.elements) field.setCustomValidity?.('');
+  byId('prediction').replaceChildren();
+  status('prediction-status', 'Introduce los datos de un producto o carga el ejemplo para empezar.');
+  status('form-status', 'Formulario limpio.');
+  fields.sku.focus();
+});
 
 form.addEventListener('input', event => event.target.setCustomValidity?.(''));
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const item = readProduct();
   if (!item || byId('predict').disabled) return;
+  const version = formVersion;
   byId('predict').disabled = true;
   byId('prediction').replaceChildren();
   status('prediction-status', 'Calculando el pronóstico…');
   try {
-    showPrediction(await request('/predecir', item));
+    const result = await request('/predecir', item);
+    if (version !== formVersion) return;
+    showPrediction(result);
     status('prediction-status', '');
   } catch (error) {
-    status('prediction-status', error.message, true);
+    if (version === formVersion) status('prediction-status', error.message, true);
   } finally {
     byId('predict').disabled = false;
   }
@@ -136,7 +200,7 @@ byId('check').onclick = async () => {
   checking = true;
   const version = batchVersion;
   renderBatch();
-  byId('alerts').replaceChildren();
+  showBatchAlerts([]);
   status('batch-status', 'Evaluando los productos…');
   try {
     const result = await request('/alertas', { items: [...batch.values()] });
@@ -144,12 +208,7 @@ byId('check').onclick = async () => {
     status('batch-status', result.total_alertas === 0
       ? `Se evaluaron ${result.total_evaluados} SKU. Ninguno requiere reposición.`
       : `SKU evaluados: ${result.total_evaluados}. Con alerta: ${result.total_alertas}.`);
-    for (const item of result.alertas) {
-      const row = element('li', '');
-      row.append(element('strong', `${item.sku} · Prioridad ${item.alerta.prioridad}`),
-        element('p', item.alerta.mensaje, 'muted'));
-      byId('alerts').append(row);
-    }
+    showBatchAlerts(result.alertas);
   } catch (error) {
     if (version === batchVersion) status('batch-status', error.message, true);
   } finally {
@@ -166,9 +225,11 @@ async function initialize() {
     byId('add').disabled = false;
     byId('example').disabled = false;
     byId('example').onclick = async () => {
+      const version = formVersion;
       byId('example').disabled = true;
       try {
         const spec = await request('/openapi.json');
+        if (version !== formVersion) return;
         const example = spec.components.schemas.DatosSKU.example;
         for (const [key, value] of Object.entries(example)) {
           if (fields[key]) {
@@ -179,7 +240,7 @@ async function initialize() {
         for (const [index, key] of weeks.entries()) fields[key].value = example.ventas_ultimas_4_semanas[index];
         status('form-status', 'Ejemplo cargado. Puedes modificar los datos o calcular la demanda.');
       } catch (error) {
-        status('form-status', error.message, true);
+        if (version === formVersion) status('form-status', error.message, true);
       } finally {
         byId('example').disabled = false;
       }
